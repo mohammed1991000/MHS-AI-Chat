@@ -1,0 +1,57 @@
+
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHS AI Chat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="chat-container">
+
+        <!-- Header -->
+        <header>
+            <button id="menuBtn" class="menu-btn">☰</button>
+            <div>
+                <h2>🤖 MHS AI Chat</h2>
+                <p>তোমার AI সহকারী</p>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+            <button id="closeMenuBtn" class="close-menu">✕</button>
+
+            <h3>MHS AI Chat</h3>
+
+            <button id="newChatBtn" class="new-chat-btn">
+                + New Chat
+            </button>
+
+            <h4>Chat History</h4>
+            <div id="chatHistory"></div>
+        </aside>
+
+        <!-- Chat Area -->
+        <div class="chat-box" id="chatBox">
+            <div class="message bot">
+                আসসালামু আলাইকুম! 👋
+                আমি MHS AI। তোমাকে কীভাবে সাহায্য করতে পারি?
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="input-area">
+            <input type="text" id="userInput"
+                placeholder="এখানে মেসেজ লেখো...">
+            <button id="sendBtn">Send</button>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
