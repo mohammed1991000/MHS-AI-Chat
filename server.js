@@ -44,7 +44,7 @@ app.post("/api/chat", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Gemini Error:", error.message);
+        console.error("Gemini Error:", error);
         res.status(500).json({
             reply: "দুঃখিত! AI-এর সঙ্গে যোগাযোগ করতে সমস্যা হয়েছে।"
         });
@@ -58,46 +58,68 @@ app.get("/webhook", (req, res) => {
     const challenge = req.query["hub.challenge"];
 
     if (mode === "subscribe" && token === VERIFY_TOKEN && VERIFY_TOKEN) {
+        console.log("Webhook verified!");
         return res.status(200).send(challenge);
     }
 
+    console.log("Webhook verification failed!");
     return res.sendStatus(403);
 });
 
 // Send reply to Facebook Messenger
 async function sendMessengerReply(senderId, message) {
-    const url = `https://graph.facebook.com/v25.0/${PAGE_ID}/messages`;
+    if (!PAGE_ID || !PAGE_ACCESS_TOKEN) {
+        console.error("PAGE_ID অথবা PAGE_ACCESS_TOKEN পাওয়া যায়নি!");
+        return;
+    }
 
-    const response = await fetch(
-        `${url}?access_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}`,
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                recipient: { id: senderId },
-                messaging_type: "RESPONSE",
-                message: { text: message }
-            })
+    try {
+        const url = `https://graph.facebook.com/v27.0/${PAGE_ID}/messages`;
+
+        const response = await fetch(
+            `${url}?access_token=${encodeURIComponent(PAGE_ACCESS_TOKEN)}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    recipient: { id: senderId },
+                    messaging_type: "RESPONSE",
+                    message: { text: message }
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            console.error("Messenger Error:", result);
+        } else {
+            console.log("Messenger Reply Sent:", result);
         }
-    );
 
-    const result = await response.json();
-
-    if (!response.ok) {
-        console.error("Messenger Error:", result);
+    } catch (error) {
+        console.error("Messenger Send Error:", error);
     }
 }
 
 // Receive Facebook Messenger messages
 app.post("/webhook", (req, res) => {
+    console.log("Facebook Webhook Received!");
+    console.log("Webhook Body:", JSON.stringify(req.body));
+
     res.sendStatus(200);
 
-    if (req.body.object !== "page") return;
+    if (req.body.object !== "page") {
+        console.log("Not a Page event");
+        return;
+    }
 
     for (const entry of req.body.entry || []) {
         for (const event of entry.messaging || []) {
+            console.log("Messenger Event:", JSON.stringify(event));
+
             if (!event.message || event.message.is_echo) continue;
 
             const senderId = event.sender?.id;
@@ -118,7 +140,7 @@ app.post("/webhook", (req, res) => {
                     await sendMessengerReply(senderId, reply);
 
                 } catch (error) {
-                    console.error("Messenger AI Error:", error.message);
+                    console.error("Messenger AI Error:", error);
                 }
             })();
         }
@@ -128,4 +150,3 @@ app.post("/webhook", (req, res) => {
 app.listen(PORT, () => {
     console.log(`MHS AI Chat চালু হয়েছে: ${PORT}`);
 });
-
